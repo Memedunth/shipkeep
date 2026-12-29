@@ -38,6 +38,38 @@ describe('dockerfileFacts', () => {
     expect(facts('FROM scratch', 'EXPOSE ${PORT:-8080}').ports).toEqual([8080]);
   });
 
+  it('expands all assignments in one ENV instruction against the previous values', () => {
+    expect(
+      facts('FROM scratch', 'ENV PORT=8080', 'ENV PORT=9090 PUBLIC=$PORT', 'EXPOSE $PUBLIC $PORT'),
+    ).toEqual({
+      ports: [8080, 9090],
+      unknownPort: false,
+      volumes: [],
+    });
+
+    // A separate ENV instruction sees the updated PORT.
+    expect(
+      facts(
+        'FROM scratch',
+        'ENV PORT=8080',
+        'ENV PORT=9090',
+        'ENV PUBLIC=$PORT',
+        'EXPOSE $PUBLIC $PORT',
+      ),
+    ).toEqual({
+      ports: [9090],
+      unknownPort: false,
+      volumes: [],
+    });
+
+    // Legacy single-variable ENV still expands against the current variables.
+    expect(facts('FROM scratch', 'ENV PORT 8080', 'ENV PUBLIC $PORT', 'EXPOSE $PUBLIC')).toEqual({
+      ports: [8080],
+      unknownPort: false,
+      volumes: [],
+    });
+  });
+
   it('says that a port is unknown rather than guess it', () => {
     for (const line of ['EXPOSE $PORT', 'EXPOSE 7000-7005', 'EXPOSE 0', 'EXPOSE 99999', 'EXPOSE x'])
       expect(facts('FROM scratch', line)).toMatchObject({ ports: [], unknownPort: true });
