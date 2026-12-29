@@ -68,6 +68,15 @@ describe('dockerfileFacts', () => {
       unknownPort: false,
       volumes: [],
     });
+
+    // An assignment whose new value cannot be resolved clears any stale value instead of keeping it.
+    expect(
+      facts('FROM scratch', 'ENV PUBLIC=8080', 'ENV PREFIX= PUBLIC=${PREFIX}80', 'EXPOSE $PUBLIC'),
+    ).toEqual({
+      ports: [],
+      unknownPort: true,
+      volumes: [],
+    });
   });
 
   it('says that a port is unknown rather than guess it', () => {

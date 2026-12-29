@@ -87,14 +87,16 @@ function environment(rest: string, into: Map<string, string>): void {
   const all = words(rest);
   if (all[0]?.includes('=')) {
     // Docker evaluates every assignment in one ENV instruction against the starting values.
-    const staged: Array<readonly [string, string]> = [];
+    const staged: Array<readonly [string, string | undefined]> = [];
     for (const word of all) {
       const equals = word.indexOf('=');
       if (equals <= 0) continue;
-      const value = expand(word.slice(equals + 1), into);
-      if (value !== undefined) staged.push([word.slice(0, equals), value]);
+      staged.push([word.slice(0, equals), expand(word.slice(equals + 1), into)]);
     }
-    for (const [name, value] of staged) into.set(name, value);
+    for (const [name, value] of staged) {
+      if (value === undefined) into.delete(name);
+      else into.set(name, value);
+    }
     return;
   }
   const value = expand(all.slice(1).join(' '), into);
