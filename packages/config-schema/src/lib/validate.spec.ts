@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { parseShipkeepConfig, validateShipkeepConfig } from './validate.js';
+import { MAX_CONFIG_BYTES, parseShipkeepConfig, validateShipkeepConfig } from './validate.js';
 
 const fixtures = join(import.meta.dirname, '..', '..', 'fixtures');
 
@@ -55,6 +55,24 @@ describe('parseShipkeepConfig', () => {
     const result = parseShipkeepConfig(`version: 1\nname: api\n# ${'x'.repeat(300_000)}`);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.issues[0]?.message).toContain('bytes');
+  });
+
+  it('measures the input limit in UTF-8 bytes rather than characters', () => {
+    const header = 'version: 1\nname: api\nbuild:\n  type: dockerfile\nrun:\n  port: 3000\n# ';
+    const count = Math.floor(MAX_CONFIG_BYTES * 0.75);
+    const multibyte = `${header}${'é'.repeat(count)}\n`;
+    const ascii = `${header}${'e'.repeat(count)}\n`;
+
+    expect(multibyte.length).toBeLessThanOrEqual(MAX_CONFIG_BYTES);
+    expect(ascii.length).toBe(multibyte.length);
+    expect(new TextEncoder().encode(multibyte).length).toBeGreaterThan(MAX_CONFIG_BYTES);
+
+    const rejected = parseShipkeepConfig(multibyte);
+    expect(rejected).toEqual({
+      ok: false,
+      issues: [{ path: '', message: `document exceeds ${String(MAX_CONFIG_BYTES)} bytes` }],
+    });
+    expect(parseShipkeepConfig(ascii)).toMatchObject({ ok: true });
   });
 
   it('keeps YAML 1.1 booleans as strings', () => {
