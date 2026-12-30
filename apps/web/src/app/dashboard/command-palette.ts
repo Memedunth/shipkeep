@@ -79,7 +79,7 @@ export interface PaletteEntry {
               class="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] text-fg3"
               [class.bg-sel]="$index === active()"
               [class.text-fg]="$index === active()"
-              (mouseenter)="active.set($index)"
+              (mousemove)="active.set($index)"
               (click)="open($index)"
               (keydown.enter)="open($index)"
               tabindex="-1"

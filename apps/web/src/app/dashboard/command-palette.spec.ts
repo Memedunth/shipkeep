@@ -92,6 +92,18 @@ describe('command palette', () => {
     expect(selectedId()).toBe('palette-1');
     expect(scrollCalls.at(-1)).toEqual({ id: 'palette-1', arg: { block: 'nearest' } });
 
+    // A pointer resting over the list fires mouseenter during scrolling without moving:
+    // mouseenter must leave the selection alone, while mousemove selects that row.
+    options[4].dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+    expect(selectedId()).toBe('palette-1');
+    expect(input.getAttribute('aria-activedescendant')).toBe('palette-1');
+
+    options[4].dispatchEvent(new MouseEvent('mousemove'));
+    fixture.detectChanges();
+    expect(selectedId()).toBe('palette-4');
+    expect(input.getAttribute('aria-activedescendant')).toBe('palette-4');
+
     // Filter to zero matches: arrow keys do nothing.
     const countBeforeEmpty = scrollCalls.length;
     input.value = 'no-match-anywhere';
