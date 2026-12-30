@@ -182,7 +182,7 @@ export function openQuestions(
     if (!NAME.test(draft.name))
       open.push({
         about: 'name',
-        text: 'Name it with 3 to 40 lowercase letters, digits and hyphens, a letter first.',
+        text: 'Name it with 3 to 40 lowercase letters, digits and hyphens, starting with a letter and ending with a letter or digit.',
       });
     if (portOf(draft.port) === null)
       open.push({ about: 'port', text: 'Give the port it listens on, from 1 to 65535.' });

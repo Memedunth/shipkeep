@@ -1,3 +1,5 @@
+import { FR } from '../ui/fr';
+
 import { type RepositoryProposal } from './launch-api';
 import {
   askAlso,
@@ -151,6 +153,14 @@ describe('what is still to be answered', () => {
     expect(openQuestions(PROPOSAL, newDraft(PROPOSAL), PLACE, NOTHING_THERE)[0]?.count?.n).toBe(2);
     expect(about(answered({ port: '' }))).toEqual(['port']);
     expect(about(answered({ name: 'Storefront' }))).toEqual(['name']);
+    const nameQuestion = openQuestions(
+      PROPOSAL,
+      answered({ name: 'prod-' }),
+      PLACE,
+      NOTHING_THERE,
+    ).find((question) => question.about === 'name');
+    expect(nameQuestion?.text).toContain('ending with a letter or digit');
+    expect(nameQuestion && FR[nameQuestion.text]).toBeTruthy();
     expect(
       about(answered(), PLACE, NOTHING_THERE, { ...PROPOSAL, dockerfiles: ['a/Dockerfile', 'b'] }),
     ).toEqual(['build']);
