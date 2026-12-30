@@ -85,4 +85,21 @@ describe('validateShipkeepConfig', () => {
     expect(validateShipkeepConfig('version: 1').ok).toBe(false);
     expect(validateShipkeepConfig([]).ok).toBe(false);
   });
+
+  it('accepts a 128-character Dockerfile stage name and rejects 129', () => {
+    const configWithTarget = (target: string) => ({
+      version: 1,
+      name: 'shop-api',
+      build: { type: 'dockerfile', target },
+      run: { port: 3001 },
+    });
+
+    expect(validateShipkeepConfig(configWithTarget('a'.repeat(128)))).toMatchObject({ ok: true });
+
+    const tooLong = validateShipkeepConfig(configWithTarget('a'.repeat(129)));
+    expect(tooLong.ok).toBe(false);
+    if (!tooLong.ok) {
+      expect(tooLong.issues.some((issue) => issue.path === '/build/target')).toBe(true);
+    }
+  });
 });
