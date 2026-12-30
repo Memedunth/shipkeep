@@ -21,6 +21,8 @@ describe('the name of a server', () => {
   it('says a refusal beside the field, and leaves the others', () => {
     expect(nameProblem('node_name_taken')?.t).toBe('Another server has this name.');
     expect(nameProblem('node_name_invalid')).toBe(NAME_RULE);
+    expect(NAME_RULE.t).toContain('starting with a letter');
+    expect(NAME_RULE.t).toContain('ending with a letter or digit');
     expect(nameProblem('node_name_changed')?.t).toContain('Reload the page');
     expect(nameProblem('resource_not_found')).toBeUndefined();
     expect(nameProblem(null)).toBeUndefined();

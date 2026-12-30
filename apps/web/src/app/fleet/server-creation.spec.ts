@@ -163,6 +163,20 @@ describe('creating a server at Hetzner', () => {
     expect(ordered).toEqual([ORDER.id]);
   });
 
+  it('rejects a server name ending with a hyphen and explains the ending rule', async () => {
+    await show();
+    screen.fill('order-name', 'prod-');
+    screen.fill('order-password', 'correct horse');
+    await screen.press('Order at €8.99 a month');
+    expect(screen.words()).toContain('starting with a letter and ending with a letter or digit');
+    expect(sent()).toEqual([]);
+
+    screen.fill('order-name', 'prod-1');
+    await screen.press('Order at €8.99 a month');
+    expect(sent()).toHaveLength(1);
+    expect(sent()[0]?.body).toMatchObject({ name: 'prod-1' });
+  });
+
   it('keeps the model in another place that sells it, and chooses one otherwise', async () => {
     await show();
     screen.choose('Singapore');

@@ -3047,8 +3047,8 @@ export const FR: Readonly<Record<string, string>> = {
   'It gets no address: its server has no public address yet.':
     'Elle n’aura pas d’adresse : son serveur n’a pas encore d’adresse publique.',
   'Choose its Dockerfile.': 'Choisissez son Dockerfile.',
-  'Name it with 3 to 40 lowercase letters, digits and hyphens, a letter first.':
-    'Donnez-lui un nom de 3 à 40 minuscules, chiffres et tirets, en commençant par une lettre.',
+  'Name it with 3 to 40 lowercase letters, digits and hyphens, starting with a letter and ending with a letter or digit.':
+    'Donnez-lui un nom de 3 à 40 minuscules, chiffres et tirets, en commençant par une lettre et en terminant par une lettre ou un chiffre.',
   'Give the port it listens on, from 1 to 65535.':
     'Indiquez le port sur lequel elle écoute, de 1 à 65535.',
   'Its start command has a quote that is never closed.':

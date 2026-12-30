@@ -5,7 +5,7 @@ export const SERVER_NAME = /^[a-z][a-z0-9-]{1,38}[a-z0-9]$/;
 export const MAX_SERVER_NAME = 40;
 
 export const NAME_RULE: Text = {
-  t: 'Name it with 3 to 40 lowercase letters, digits and hyphens, a letter first.',
+  t: 'Name it with 3 to 40 lowercase letters, digits and hyphens, starting with a letter and ending with a letter or digit.',
 };
 
 /** What a refused name says beside its field; undefined for a refusal that is not about it. */
