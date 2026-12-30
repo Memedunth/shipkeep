@@ -37,4 +37,73 @@ describe('command palette', () => {
     type('nothing like it');
     expect(element.textContent).toContain('Searching…');
   });
+
+  it('scrolls the active option into view when navigating and wrapping with arrow keys', async () => {
+    TestBed.configureTestingModule({ imports: [CommandPalette], providers: [provideRouter([])] });
+    TestBed.inject(I18n).use('en');
+    const fixture = TestBed.createComponent(CommandPalette);
+    const entries: PaletteEntry[] = Array.from({ length: 20 }, (_, i) => ({
+      label: `service-${String(i + 1)}`,
+      raw: true,
+      icon: 'box',
+      link: [`/s/${String(i + 1)}`],
+    }));
+    fixture.componentRef.setInput('entries', entries);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const input = element.querySelector('input') as HTMLInputElement;
+    input.focus();
+
+    const scrollCalls: Array<{ id: string; arg: unknown }> = [];
+    const options = [...element.querySelectorAll<HTMLElement>('[role=option]')];
+    for (const option of options) {
+      option.scrollIntoView = vi.fn((arg?: boolean | ScrollIntoViewOptions) => {
+        scrollCalls.push({ id: option.id, arg });
+      });
+    }
+
+    const press = (key: 'ArrowDown' | 'ArrowUp') => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }));
+      fixture.detectChanges();
+    };
+    const selectedId = () =>
+      element.querySelector<HTMLElement>('[role=option][aria-selected="true"]')?.id ?? null;
+
+    // Wrap up from the first row to the last row.
+    press('ArrowUp');
+    expect(document.activeElement).toBe(input);
+    expect(input.getAttribute('aria-activedescendant')).toBe('palette-19');
+    expect(selectedId()).toBe('palette-19');
+    expect(scrollCalls.at(-1)).toEqual({ id: 'palette-19', arg: { block: 'nearest' } });
+
+    // Wrap down from the last row back to the first row.
+    press('ArrowDown');
+    expect(document.activeElement).toBe(input);
+    expect(input.getAttribute('aria-activedescendant')).toBe('palette-0');
+    expect(selectedId()).toBe('palette-0');
+    expect(scrollCalls.at(-1)).toEqual({ id: 'palette-0', arg: { block: 'nearest' } });
+
+    // Step down to the second row.
+    press('ArrowDown');
+    expect(document.activeElement).toBe(input);
+    expect(input.getAttribute('aria-activedescendant')).toBe('palette-1');
+    expect(selectedId()).toBe('palette-1');
+    expect(scrollCalls.at(-1)).toEqual({ id: 'palette-1', arg: { block: 'nearest' } });
+
+    // Filter to zero matches: arrow keys do nothing.
+    const countBeforeEmpty = scrollCalls.length;
+    input.value = 'no-match-anywhere';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(input.getAttribute('aria-activedescendant')).toBeNull();
+    expect(selectedId()).toBeNull();
+
+    press('ArrowDown');
+    press('ArrowUp');
+    expect(document.activeElement).toBe(input);
+    expect(input.getAttribute('aria-activedescendant')).toBeNull();
+    expect(scrollCalls).toHaveLength(countBeforeEmpty);
+  });
 });
