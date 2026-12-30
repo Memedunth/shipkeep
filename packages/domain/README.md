@@ -26,7 +26,7 @@ After a control plane restart, `observedStatus(node, now, listeningSince)` does 
 
 ### Page status vs. scheduling behaviour
 
-The Servers page displays `observedStatus` directly without the placement grace window and refreshes every few seconds, whereas scheduling combines `observedStatus(..., listeningSince)` with `awaitedServers` to wait and retry while a server is `suspect` or within the startup grace period.
+The Servers page shows `observedStatus` without the placement grace window, as it was when the list was read. The page of one server reads it again every 30 seconds. Scheduling combines `observedStatus(..., listeningSince)` with `awaitedServers` to wait and retry while a server is `suspect` or within the startup grace period.
 
 ### Relevant tests
 
