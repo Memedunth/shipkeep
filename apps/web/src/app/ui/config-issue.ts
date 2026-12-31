@@ -101,6 +101,19 @@ const FRENCH: readonly (readonly [RegExp, (match: RegExpExecArray) => string | n
   [/^has a value without a name$/, () => 'a une valeur sans nom'],
   [/^is there twice$/, () => 'est là deux fois'],
   [/^document exceeds (\d+) bytes$/, (m) => `le document dépasse ${m[1]} octets`],
+  [
+    /^must be at most 1024 bytes of visible characters$/,
+    () => 'doit être au plus 1024 octets de caractères visibles',
+  ],
+  [
+    /^must be at most (4096|32768) bytes, without a NUL$/,
+    (m) => `doit être au plus ${m[1]} octets, sans NUL`,
+  ],
+  [
+    /^must be at most 2048 bytes, start with one slash, and have no space, # or backslash$/,
+    () =>
+      'doit être au plus 2048 octets, commencer par une seule barre oblique et ne contenir ni espace, ni #, ni barre oblique inverse',
+  ],
   [/^invalid YAML$/, () => 'YAML invalide'],
 ];
 

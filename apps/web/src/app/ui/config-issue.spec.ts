@@ -50,6 +50,16 @@ describe('configuration messages in French (#273)', () => {
         "doit être au moins le délai d'attente, 2s par défaut",
       ],
       ['document exceeds 65536 bytes', 'le document dépasse 65536 octets'],
+      [
+        'must be at most 1024 bytes of visible characters',
+        'doit être au plus 1024 octets de caractères visibles',
+      ],
+      ['must be at most 4096 bytes, without a NUL', 'doit être au plus 4096 octets, sans NUL'],
+      ['must be at most 32768 bytes, without a NUL', 'doit être au plus 32768 octets, sans NUL'],
+      [
+        'must be at most 2048 bytes, start with one slash, and have no space, # or backslash',
+        'doit être au plus 2048 octets, commencer par une seule barre oblique et ne contenir ni espace, ni #, ni barre oblique inverse',
+      ],
     ];
     for (const [english, french] of cases) expect(frenchIssue(english)).toBe(french);
   });
