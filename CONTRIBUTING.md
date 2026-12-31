@@ -67,6 +67,19 @@ Dependencies must use one of these licenses: MIT, Apache-2.0, BSD-2/3, ISC or MP
 - Integration tests use real PostgreSQL and Docker (Testcontainers), never mocks of them.
 - Anything that handles user or agent input gets malicious-input tests: path traversal, injection characters, oversized values.
 
+### Release-state example for application lists
+
+A deployment attempt can fail, be cancelled, or roll back while the previous release is still serving ([PR #913](https://github.com/shipkeepdev/shipkeep/pull/913)). When reviewing application list status logic (`applicationStatus` in `apps/web/src/app/dashboard/format.ts`), check the serving state and last attempt separately across these four cases:
+
+| Scenario                     | Deployment history (newest first)                        | Expected serving state                 | Expected last attempt                                                               |
+| ---------------------------- | -------------------------------------------------------- | -------------------------------------- | ----------------------------------------------------------------------------------- |
+| Initial failure              | `failed` (no prior success)                              | `failed` (no release serving yet)      | — (shown as the primary state)                                                      |
+| Success                      | `succeeded`                                              | `live`                                 | — (latest deployment is serving)                                                    |
+| Failed redeploy              | `failed` (non-recreate), then prior `succeeded`          | `live` (previous release still serves) | `failed`                                                                            |
+| Deliberately stopped release | `succeeded` (`stop: true`), after an earlier `succeeded` | `stopped`                              | — (or the latest `failed` / `cancelled` outcome if a later attempt did not succeed) |
+
+Historically, inferring the serving release from the 50-row deployments page meant a success older than 50 failed or cancelled attempts fell off the page; that 50-row history boundary was tracked in [issue #914](https://github.com/shipkeepdev/shipkeep/issues/914) and is now covered by the `serving` field on listed applications.
+
 ## Reference
 
 ### Commands
